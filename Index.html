@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- SEO & GOOGLE SEARCH INDEXING TAGS -->
+  <title>Tarkik Khatu | Geoglyphs, Field Archaeology & Ancient Indian History</title>
+  <meta name="description" content="Official academic portfolio and field archive of archaeologist Tarkik Khatu. Exploring Indian geoglyphs, laterite carvings, GIS remote sensing, and regional ancient history across India." />
+  <meta name="keywords" content="Tarkik Khatu, Geoglyphs India, Konkan Geoglyphs, Indian Archaeology, Field Archaeologist, Remote Sensing Archaeology, Ancient Indian History" />
+  <meta name="author" content="Tarkik Khatu" />
+  <meta name="robots" content="index, follow" />
+
+  <!-- Open Graph (For clean previews when shared on WhatsApp, LinkedIn, X) -->
+  <meta property="og:title" content="Tarkik Khatu | Geoglyphs & Field Archaeology" />
+  <meta property="og:description" content="Interactive archaeological map of India, geoglyph research, GIS surveys, and field blogs by Tarkik Khatu." />
+  <meta property="og:type" content="website" />
+
+  <!-- Structured Data (Schema.org) so Google recognizes you as a Researcher -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Tarkik Khatu",
+    "jobTitle": "Archaeologist & Geoglyph Researcher",
+    "description": "Field archaeologist specializing in geoglyphs, landscape archaeology, GIS remote sensing, and ancient Indian history.",
+    "knowsAbout": ["Geoglyphs", "Archaeology", "GIS", "Photogrammetry", "Ancient Indian History"]
+  }
+  </script>
+
+  <!-- Fonts: Cinzel/Playfair for archaeological gravitas + Inter for clean reading -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Leaflet.js CSS for the Interactive Map of India -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <style>
+    :root {
+      /* OPTION A: Field Archive / Earth & Laterite Palette */
+      --bg-parchment: #F6F2EA;
+      --surface-card: #FFFDF9;
+      --laterite-primary: #9E3B24;   /* Deep Konkan laterite rust */
+      --laterite-dark: #752716;
+      --ochre-accent: #C58B3B;       /* Warm sandstone/ochre */
+      --ink-main: #231F1E;           /* Charcoal earth */
+      --ink-muted: #5C534E;
+      --border-stone: #DFD6C7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-parchment);
+      color: var(--ink-main);
+      line-height: 1.65;
+    }
+
+    /* =========================================
+       1. TOP 1/10TH HEADER (10vh Height)
+       ========================================= */
+    header.site-header {
+      height: 10vh;
+      min-height: 64px;
+      max-height: 92px;
+      background-color: var(--surface-card);
+      /* Subtle topographic contour pattern */
+      background-image: radial-gradient(circle at 20% 50%, rgba(158, 59, 36, 0.04) 0%, transparent 50%),
+                        repeating-radial-gradient(circle at 85% 20%, transparent 0, transparent 18px, rgba(197, 139, 59, 0.08) 19px, transparent 20px);
+      border-bottom: 2px solid var(--laterite-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4vw;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.1rem, 2.2vw, 1.55rem);
+      font-weight: 700;
+      color: var(--laterite-primary);
+      letter-spacing: 0.04em;
+      text-decoration: none;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: clamp(0.7rem, 1.1vw, 0.82rem);
+      color: var(--ink-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    nav.main-nav {
+      display: flex;
+      gap: 1.25rem;
+      align-items: center;
+    }
+
+    nav.main-nav a {
+      text-decoration: none;
+      color: var(--ink-main);
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    nav.main-nav a:hover {
+      color: var(--laterite-primary);
+    }
+
+    /* =========================================
+       2. INTERACTIVE MAP OF INDIA (RIGHT BELOW HEADER)
+       ========================================= */
+    .map-hero {
+      position: relative;
+      width: 100%;
+      height: 68vh;
+      min-height: 440px;
+      border-bottom: 2px solid var(--border-stone);
+      background-color: #E8E1D3;
+    }
+
+    #india-map {
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    .map-overlay-badge {
+      position: absolute;
+      top: 14px;
+      left: 54px;
+      z-index: 500;
+      background: rgba(255, 253, 249, 0.94);
+      border: 1px solid var(--laterite-primary);
+      border-left: 4px solid var(--laterite-primary);
+      padding: 0.6rem 1rem;
+      border-radius: 6px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      max-width: 340px;
+    }
+
+    .map-overlay-badge strong {
+      display: block;
+      font-family: 'Cinzel', serif;
+      font-size: 0.95rem;
+      color: var(--laterite-primary);
+    }
+
+    .map-overlay-badge span {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    /* Custom Archaeological Pin */
+    .arch-pin {
+      background-color: var(--laterite-primary);
+      border: 2px solid #FFFDF9;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      box-shadow: 0 0 0 3px rgba(158, 59, 36, 0.35);
+      cursor: pointer;
+    }
+
+    .arch-pin.geoglyph-pin {
+      background-color: #B45309;
+      width: 22px;
+      height: 22px;
+      box-shadow: 0 0 0 4px rgba(197, 139, 59, 0.45);
+    }
+
+    /* =========================================
+       3. MAIN CONTENT SECTIONS
+       ========================================= */
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem;
+    }
+
+    section {
+      margin-bottom: 4rem;
+    }
+
+    .section-header {
+      margin-bottom: 1.75rem;
+      border-bottom: 1px solid var(--border-stone);
+      padding-bottom: 0.6rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    h2 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.6rem;
+      color: var(--laterite-primary);
+      letter-spacing: 0.03em;
+    }
+
+    .section-tag {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+
+    /* Bio Strip */
+    .about-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-stone);
+      border-left: 5px solid var(--laterite-primary);
+      border-radius: 8px;
+      padding: 1.75rem;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    /* Cards & Image Sliders */
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .field-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-stone);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 2px 8px rgba(35, 31, 30, 0.04);
+    }
+
+    /* Carousel inside cards */
+    .carousel {
+      position: relative;
+      width: 100%;
+      height: 220px;
+      background: #231F1E;
+      overflow: hidden;
+    }
+
+    .carousel img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .carousel img.active {
+      display: block;
+    }
+
+    .carousel-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(35, 31, 30, 0.72);
+      color: #FFFDF9;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .carousel-btn:hover { background: var(--laterite-primary); }
+    .carousel-btn.prev { left: 10px; }
+    .carousel-btn.next { right: 10px; }
+
+    .carousel-caption {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(transparent, rgba(0,0,0,0.78));
+      color: #FFFDF9;
+      font-size: 0.78rem;
+      padding: 1.2rem 0.75rem 0.45rem;
+    }
+
+    .card-body {
+      padding: 1.35rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-meta {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ochre-accent);
+      margin-bottom: 0.35rem;
+    }
+
+    .card-title {
+      font-family: 'Cinzel', serif;
+      font-size: 1.15rem;
+      margin-bottom: 0.6rem;
+      color: var(--ink-main);
+    }
+
+    .card-text {
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+      margin-bottom: 1.2rem;
+      flex: 1;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-block;
+      padding: 0.6rem 1.15rem;
+      border-radius: 5px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .btn-primary {
+      background-color: var(--laterite-primary);
+      color: #FFFDF9;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--laterite-dark);
+    }
+
+    .btn-outline {
+      border-color: var(--laterite-primary);
+      color: var(--laterite-primary);
+      background: transparent;
+    }
+
+    .btn-outline:hover {
+      background-color: var(--laterite-primary);
+      color: #FFFDF9;
+    }
+
+    /* Publications List */
+    .pub-item {
+      background: var(--surface-card);
+      border: 1px solid var(--border-stone);
+      border-radius: 8px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .pub-info h3 {
+      font-size: 1.05rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .pub-info p {
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+    }
+
+    .pub-links {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    /* Contact & Academic Profiles Grid */
+    .links-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.9rem;
+    }
+
+    .profile-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-card);
+      border: 1px solid var(--border-stone);
+      padding: 0.85rem 1.1rem;
+      border-radius: 6px;
+      text-decoration: none;
+      color: var(--ink-main);
+      font-weight: 500;
+      font-size: 0.92rem;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+
+    .profile-pill:hover {
+      border-color: var(--laterite-primary);
+      color: var(--laterite-primary);
+      transform: translateY(-2px);
+    }
+
+    /* =========================================
+       4. MODAL FOR MAP PINS & FULL FIELD REPORTS
+       ========================================= */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(25, 20, 18, 0.78);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--surface-card);
+      border: 2px solid var(--laterite-primary);
+      border-radius: 10px;
+      max-width: 720px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 1.75rem;
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      background: var(--laterite-primary);
+      color: #fff;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .modal-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+      margin: 1rem 0;
+    }
+
+    .modal-gallery img {
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--border-stone);
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      border-top: 1px solid var(--border-stone);
+      color: var(--ink-muted);
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 768px) {
+      header.site-header { height: auto; padding: 0.75rem 1rem; flex-direction: column; gap: 0.4rem; }
+      nav.main-nav { gap: 0.85rem; flex-wrap: wrap; justify-content: center; }
+      .map-hero { height: 55vh; }
+      .map-overlay-badge { left: 12px; right: 12px; max-width: none; top: auto; bottom: 14px; }
+      .about-card { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. TOP 1/10TH HEADER -->
+  <header class="site-header">
+    <div class="brand">
+      <a href="#" class="brand-title">MR. TARKIK KHATU</a>
+      <span class="brand-sub">Geoglyphs · Field Archaeology · Ancient Indian History</span>
+    </div>
+    <nav class="main-nav">
+      <a href="#map-section">Field Map</a>
+      <a href="#geoglyphs">Geoglyphs & Surveys</a>
+      <a href="#gis">GIS & Remote Sensing</a>
+      <a href="#publications">Publications</a>
+      <a href="#outreach">Outreach</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <!-- 2. INTERACTIVE MAP OF INDIA (IMMEDIATELY VISIBLE BELOW HEADER) -->
+  <section id="map-section" class="map-hero">
+    <div class="map-overlay-badge">
+      <strong>Interactive Field Archive of India</strong>
+      <span>Click any pin to view regional field logs, geoglyph surveys & site photography.</span>
+    </div>
+    <div id="india-map"></div>
+  </section>
+
+  <main>
+    <!-- BIO & RESEARCH FOCUS -->
+    <section id="about">
+      <div class="about-card">
+        <div>
+          <span class="card-meta">Archaeologist & Landscape Researcher</span>
+          <h2 style="margin-bottom: 0.5rem;">Tracing Human Marks Across the Indian Landscape</h2>
+          <p style="color: var(--ink-muted); font-size: 0.96rem;">
+            My research focuses on <strong>geoglyphs</strong>, rock-cut traditions, and landscape archaeology across India—combining pedestrian field surveys with drone photogrammetry, GIS spatial analysis, and historical stratigraphy to document endangered earth and stone heritage.
+          </p>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 0.6rem;">
+          <a href="#publications" class="btn btn-primary">Read Publications</a>
+          <a href="#contact" class="btn btn-outline">Collaborate / Contact</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. GEOGLYPHS & FIELDWORK (WITH IMAGE CAROUSELS) -->
+    <section id="geoglyphs">
+      <div class="section-header">
+        <h2>Geoglyphs & Field Surveys</h2>
+        <span class="section-tag">Primary Research & Photographic Logs</span>
+      </div>
+
+      <div class="grid-cards">
+        <!-- Project Card 1 (Replace images and text with your real project) -->
+        <article class="field-card">
+          <div class="carousel" data-carousel="0">
+            <img src="https://images.unsplash.com/photo-1590059390047-f5e617b6cbc7?auto=format&fit=crop&w=800&q=80" class="active" alt="Laterite plateau survey" />
+            <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=800&q=80" alt="Rock carving detail" />
+            <button class="carousel-btn prev" onclick="moveSlide(0, -1)">‹</button>
+            <button class="carousel-btn next" onclick="moveSlide(0, 1)">›</button>
+            <div class="carousel-caption">Slide 1/2 · Laterite Plateau Geoglyph Survey (Replace with your photo)</div>
+          </div>
+          <div class="card-body">
+            <div class="card-meta">Geoglyph Documentation · Konkan Belt</div>
+            <h3 class="card-title">Morphology & Spatial Distribution of Laterite Geoglyphs</h3>
+            <p class="card-text">
+              Systematic documentation of zoomorphic and geometric engravings carved into coastal lateritic plateaus, analyzing tool marks, seasonal water flow, and visibility corridors.
+            </p>
+            <button class="btn btn-primary" onclick="openProjectModal('proj1')">Read Full Field Report →</button>
+          </div>
+        </article>
+
+        <!-- Project Card 2 -->
+        <article class="field-card">
+          <div class="carousel" data-carousel="1">
+            <img src="https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=800&q=80" class="active" alt="Ancient stone architecture" />
+            <img src="https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=800&q=80" alt="Deccan landscape survey" />
+            <button class="carousel-btn prev" onclick="moveSlide(1, -1)">‹</button>
+            <button class="carousel-btn next" onclick="moveSlide(1, 1)">›</button>
+            <div class="carousel-caption">Slide 1/2 · Regional Landscape Reconnaissance</div>
+          </div>
+          <div class="card-body">
+            <div class="card-meta">Landscape Archaeology · Deccan & Western Ghats</div>
+            <h3 class="card-title">Prehistoric Routes, Cairns & Sacred Geography</h3>
+            <p class="card-text">
+              Mapping megalithic markers, rock shelters, and early historic trade passes connecting coastal ports with inland Deccan plateaus.
+            </p>
+            <button class="btn btn-primary" onclick="openProjectModal('proj2')">Read Full Field Report →</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4. GIS / REMOTE SENSING / DRONE PHOTOGRAMMETRY -->
+    <section id="gis">
+      <div class="section-header">
+        <h2>GIS, Remote Sensing & Photogrammetry</h2>
+        <span class="section-tag">Digital Archaeology & Spatial Modeling</span>
+      </div>
+
+      <div class="grid-cards">
+        <article class="field-card">
+          <div class="card-body">
+            <div class="card-meta">UAV Photogrammetry & DEMs</div>
+            <h3 class="card-title">Sub-Centimeter 3D Elevation Models of Shallow Carvings</h3>
+            <p class="card-text">
+              Using low-altitude drone imagery and Structure-from-Motion (SfM) hillshade rendering to reveal weathered geoglyph outlines invisible to the naked eye at midday.
+            </p>
+            <a href="#contact" class="btn btn-outline">Request Dataset / Methodology →</a>
+          </div>
+        </article>
+
+        <article class="field-card">
+          <div class="card-body">
+            <div class="card-meta">Satellite Imagery & Predictive GIS</div>
+            <h3 class="card-title">Multi-Spectral Terrain Classification for Site Prospection</h3>
+            <p class="card-text">
+              Integrating Sentinel-2, LiDAR/SRTM elevation data, and viewshed analysis in QGIS to identify high-probability lateritic outcrops for ground-truthing.
+            </p>
+            <a href="#contact" class="btn btn-outline">Explore GIS Workflows →</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 5. PUBLICATIONS & CONFERENCE PAPERS -->
+    <section id="publications">
+      <div class="section-header">
+        <h2>Publications & Conference Papers</h2>
+        <span class="section-tag">Peer-Reviewed Articles, Reports & Proceedings</span>
+      </div>
+
+      <div class="pub-item">
+        <div class="pub-info">
+          <h3>[Paper Title 1: e.g., Geoglyphs of Western India: New Observations on Technique and Chronology]</h3>
+          <p><strong>Tarkik Khatu</strong> · Journal / Conference Proceedings Name (Year)</p>
+        </div>
+        <div class="pub-links">
+          <a href="#" target="_blank" class="btn btn-primary">PDF</a>
+          <a href="#" target="_blank" class="btn btn-outline">DOI</a>
+          <a href="#" target="_blank" class="btn btn-outline">Academia.edu</a>
+          <a href="#" target="_blank" class="btn btn-outline">ResearchGate</a>
+        </div>
+      </div>
+
+      <div class="pub-item">
+        <div class="pub-info">
+          <h3>[Paper Title 2: e.g., Remote Sensing Applications in Documenting Shallow Laterite Engravings]</h3>
+          <p><strong>Tarkik Khatu</strong> · National / International Archaeology Conference (Year)</p>
+        </div>
+        <div class="pub-links">
+          <a href="#" target="_blank" class="btn btn-primary">PDF</a>
+          <a href="#" target="_blank" class="btn btn-outline">ResearchGate</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. PUBLIC OUTREACH / MEDIA / TALKS -->
+    <section id="outreach">
+      <div class="section-header">
+        <h2>Public Outreach, Media & Talks</h2>
+        <span class="section-tag">Lectures, Heritage Walks & Documentaries</span>
+      </div>
+
+      <div class="grid-cards">
+        <article class="field-card">
+          <div class="card-body">
+            <div class="card-meta">Invited Lecture / Talk</div>
+            <h3 class="card-title">Decoding India’s Geoglyphs for Public Heritage Conservation</h3>
+            <p class="card-text">Public talks and museum workshops raising awareness among local communities and students on protecting open-air rock art.</p>
+            <a href="#" target="_blank" class="btn btn-outline">Watch Talk / Slides →</a>
+          </div>
+        </article>
+
+        <article class="field-card">
+          <div class="card-body">
+            <div class="card-meta">Media & Field Chronicles</div>
+            <h3 class="card-title">Field Notes on YouTube & Instagram</h3>
+            <p class="card-text">Short visual dispatches from archaeological explorations, ancient temples, forts, and prehistoric sites across India.</p>
+            <a href="#" target="_blank" class="btn btn-outline">Visit YouTube Channel →</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 7. CONTACT & ACADEMIC LINKS -->
+    <section id="contact">
+      <div class="section-header">
+        <h2>Academic Profiles & Contact</h2>
+        <span class="section-tag">Connect for Research, Fieldwork & Lectures</span>
+      </div>
+
+      <div class="links-grid">
+        <!-- Replace # with your actual profile URLs -->
+        <a href="mailto:tarkik.khatu@example.com" class="profile-pill"><span>Email Direct</span><span>→</span></a>
+        <a href="https://academia.edu" target="_blank" class="profile-pill"><span>Academia.edu</span><span>↗</span></a>
+        <a href="https://researchgate.net" target="_blank" class="profile-pill"><span>ResearchGate</span><span>↗</span></a>
+        <a href="https://scholar.google.com" target="_blank" class="profile-pill"><span>Google Scholar</span><span>↗</span></a>
+        <a href="https://orcid.org" target="_blank" class="profile-pill"><span>ORCID iD</span><span>↗</span></a>
+        <a href="https://youtube.com" target="_blank" class="profile-pill"><span>YouTube (Fieldwork)</span><span>↗</span></a>
+        <a href="https://instagram.com" target="_blank" class="profile-pill"><span>Instagram (Field Logs)</span><span>↗</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2026 Mr. Tarkik Khatu · Archaeology, Geoglyphs & Landscape Heritage Archive</p>
+  </footer>
+
+  <!-- MODAL POPUP FOR MAP PINS & DETAILED WRITE-UPS -->
+  <div id="detail-modal" class="modal-backdrop" onclick="closeModal(event)">
+    <div class="modal-box">
+      <button class="modal-close" onclick="forceCloseModal()">✕</button>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+    /* =====================================================================
+       EASY EDIT ZONE 1: ADD YOUR VISITED PLACES & PHOTOS ON THE INDIA MAP
+       To add a new location, copy one { ... } block and paste it into the list.
+       Tip: Get latitude/longitude by right-clicking any spot on Google Maps!
+       ===================================================================== */
+    const FIELD_SITES = [
+      {
+        name: "Ratnagiri Laterite Plateaus, Maharashtra",
+        coords: [16.9902, 73.3120],
+        category: "Geoglyph Survey",
+        date: "Field Season 2024–2025",
+        summary: "Detailed documentation of shallow-carved zoomorphic and geometric geoglyphs on coastal lateritic tablelands.",
+        article: "During our field reconnaissance across the Ratnagiri laterite plateaus, we recorded carving depths ranging from 2 cm to 6 cm. Photogrammetric hillshades revealed subtle pecking marks along the outer contours, suggesting deliberate seasonal visibility during monsoon water pooling.",
+        photos: [
+          "https://images.unsplash.com/photo-1590059390047-f5e617b6cbc7?auto=format&fit=crop&w=800&q=80",
+          "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=800&q=80"
+        ]
+      },
+      {
+        name: "Sindhudurg Coastal Belt, Maharashtra",
+        coords: [16.0667, 73.4667],
+        category: "Geoglyphs & Ancient Ports",
+        date: "Field Archive",
+        summary: "Survey of open-air rock engravings and historical maritime landscape markers along the southern Konkan coast.",
+        article: "Exploration of laterite outcrops overlooking ancient creek systems, examining the spatial relationship between prehistoric open-air art and early historic coastal trade networks.",
+        photos: [
+          "https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=800&q=80"
+        ]
+      },
+      {
+        name: "Hampi & Tungabhadra Basin, Karnataka",
+        coords: [15.3350, 76.4600],
+        category: "Ancient History & Megaliths",
+        date: "Field Study",
+        summary: "Granite boulder shelters, Neolithic-Megalithic transitions, and Vijayanagara sacred landscape architecture.",
+        article: "Comparative landscape study examining how communities across millennia modified natural granite outcrops—from prehistoric bruisings and ash mounds to monumental temple complexes.",
+        photos: [
+          "https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=800&q=80"
+        ]
+      },
+      {
+        name: "Vindhyan Sandstone Belt, Madhya Pradesh",
+        coords: [22.9395, 77.6125],
+        category: "Rock Art & Prehistory",
+        date: "Field Visit",
+        summary: "Stratified rock shelters, cupules, and painted panels illustrating continuous human occupation.",
+        article: "Field notes comparing open-air horizontal geoglyphs of peninsular laterite plateaus with vertical sandstone shelter art of Central India.",
+        photos: [
+          "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=800&q=80"
+        ]
+      }
+    ];
+
+    /* =====================================================================
+       EASY EDIT ZONE 2: FULL REPORTS FOR THE "READ FULL FIELD REPORT" BUTTONS
+       ===================================================================== */
+    const PROJECT_REPORTS = {
+      proj1: {
+        title: "Morphology & Spatial Distribution of Laterite Geoglyphs",
+        meta: "Geoglyph Documentation · Konkan Belt",
+        article: "Write your detailed write-up here. You can discuss methodology, measurements, geological context of the laterite crust, comparative typology, and conservation challenges. You can add as many paragraphs as you want.",
+        photos: [
+          "https://images.unsplash.com/photo-1590059390047-f5e617b6cbc7?auto=format&fit=crop&w=800&q=80",
+          "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=800&q=80"
+        ]
+      },
+      proj2: {
+        title: "Prehistoric Routes, Cairns & Sacred Geography",
+        meta: "Landscape Archaeology · Deccan & Western Ghats",
+        article: "Detailed notes on mountain passes (ghats), megalithic stone circles, hero stones, and early historic monastic complexes documented during regional surveys.",
+        photos: [
+          "https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=800&q=80"
+        ]
+      }
+    };
+
+    // Initialize Map Centered on India
+    const map = L.map('india-map', {
+      scrollWheelZoom: false // Prevents accidental zooming while scrolling down the page
+    }).setView([21.5, 78.9], 5);
+
+    // Clean, earthy topographic map tiles (Carto Voyager)
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+      maxZoom: 18
+    }).addTo(map);
+
+    // Plot every site from FIELD_SITES onto the India Map
+    FIELD_SITES.forEach((site, index) => {
+      const isGeoglyph = site.category.toLowerCase().includes('geoglyph');
+      const customIcon = L.divIcon({
+        className: isGeoglyph ? 'arch-pin geoglyph-pin' : 'arch-pin',
+        iconSize: isGeoglyph ? [22, 22] : [18, 18]
+      });
+
+      const marker = L.marker(site.coords, { icon: customIcon }).addTo(map);
+      marker.bindTooltip(`<strong>${site.name}</strong><br>${site.category}`, { direction: 'top' });
+      marker.on('click', () => openSiteModal(index));
+    });
+
+    // Modal Functions
+    function openSiteModal(index) {
+      const site = FIELD_SITES[index];
+      const galleryHtml = site.photos.map(url => `<img src="${url}" alt="${site.name}">`).join('');
+      document.getElementById('modal-content').innerHTML = `
+        <div class="card-meta">${site.category} · ${site.date}</div>
+        <h2 style="margin-bottom:0.75rem;">${site.name}</h2>
+        <p style="font-weight:500; margin-bottom:0.75rem;">${site.summary}</p>
+        <div class="modal-gallery">${galleryHtml}</div>
+        <p style="color: var(--ink-muted); margin-top:0.75rem;">${site.article}</p>
+      `;
+      document.getElementById('detail-modal').classList.add('open');
+    }
+
+    function openProjectModal(key) {
+      const proj = PROJECT_REPORTS[key];
+      const galleryHtml = proj.photos.map(url => `<img src="${url}" alt="${proj.title}">`).join('');
+      document.getElementById('modal-content').innerHTML = `
+        <div class="card-meta">${proj.meta}</div>
+        <h2 style="margin-bottom:0.75rem;">${proj.title}</h2>
+        <div class="modal-gallery">${galleryHtml}</div>
+        <p style="color: var(--ink-muted); margin-top:0.75rem;">${proj.article}</p>
+      `;
+      document.getElementById('detail-modal').classList.add('open');
+    }
+
+    function closeModal(e) {
+      if (e.target.id === 'detail-modal') forceCloseModal();
+    }
+    function forceCloseModal() {
+      document.getElementById('detail-modal').classList.remove('open');
+    }
+
+    // Image Carousel Logic
+    function moveSlide(carouselIndex, step) {
+      const container = document.querySelector(`.carousel[data-carousel="${carouselIndex}"]`);
+      const slides = container.querySelectorAll('img');
+      let current = Array.from(slides).findIndex(img => img.classList.contains('active'));
+      slides[current].classList.remove('active');
+      let next = (current + step + slides.length) % slides.length;
+      slides[next].classList.add('active');
+      const caption = container.querySelector('.carousel-caption');
+      caption.textContent = `Slide ${next + 1}/${slides.length} · Click arrows to browse field photos`;
+    }
+  </script>
+</body>
+</html>
